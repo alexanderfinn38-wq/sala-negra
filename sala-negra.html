@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SALA BLANCA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+:root{
+  --bg:#07070b;
+  --s1:#0e0e14;
+  --s2:#141420;
+  --s3:#1c1c28;
+  --b1:#1e1e2c;
+  --b2:#2a2a3c;
+  --t:#f0f0f5;
+  --t2:#8080a0;
+  --t3:#404058;
+  --ac:#7c5cbf;
+  --ac2:#a07ee0;
+  --r:16px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-family:'Inter',sans-serif}
+body{cursor:none}
+
+#cur{position:fixed;width:6px;height:6px;background:var(--t);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+#ring{position:fixed;width:30px;height:30px;border:1.5px solid rgba(240,240,245,.18);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s}
+#ring.h{width:50px;height:50px;border-color:rgba(160,126,224,.45)}
+
+#c3{position:fixed;inset:0;z-index:0;opacity:.5}
+
+/* ── LAYOUT ── */
+#app{position:fixed;inset:0;z-index:10;display:grid;grid-template-rows:68px 1fr;grid-template-columns:76px 1fr}
+
+/* TOP */
+#top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 32px;
+  border-bottom:1px solid var(--b1);background:rgba(7,7,11,.95);backdrop-filter:blur(30px)}
+.logo{font-family:'DM Serif Display',serif;font-size:20px;color:var(--t)}
+.logo small{font-family:'Inter',sans-serif;font-size:12px;color:var(--t3);font-weight:300;margin-left:12px}
+#clk{font-size:14px;color:var(--t3);font-variant-numeric:tabular-nums;font-weight:300;letter-spacing:.5px}
+.online{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t3)}
+.pip{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:pipblink 3s infinite}
+@keyframes pipblink{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* SIDE */
+#side{background:rgba(7,7,11,.9);backdrop-filter:blur(30px);border-right:1px solid var(--b1);
+  display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:4px;overflow:visible;z-index:50}
+.nb{width:46px;height:46px;border-radius:14px;background:transparent;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative}
+.nb svg{width:20px;height:20px;stroke:var(--t3);fill:none;stroke-width:1.5;transition:stroke .2s}
+.nb:hover svg,.nb.on svg{stroke:var(--t2)}
+.nb:hover{background:var(--s2)}
+.nb.on{background:var(--s2)}
+.nb.on::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:22px;background:var(--ac2);border-radius:0 3px 3px 0}
+.tip{position:absolute;left:58px;background:var(--s3);border:1px solid var(--b2);padding:8px 16px;
+  font-size:12px;color:var(--t2);white-space:nowrap;opacity:0;pointer-events:none;
+  transition:opacity .15s;border-radius:10px;z-index:300;font-weight:500}
+.nb:hover .tip{opacity:1}
+
+/* PAGES */
+#cont{overflow:hidden;position:relative}
+.pg{position:absolute;inset:0;padding:32px 40px;opacity:0;pointer-events:none;transform:translateY(14px);
+  transition:opacity .3s,transform .3s;display:flex;flex-direction:column;gap:24px}
+.pg.on{opacity:1;pointer-events:all;transform:none}
+.ph{flex-shrink:0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.pt{font-family:'DM Serif Display',serif;font-size:32px;color:var(--t)}
+.ps{font-size:13px;color:var(--t3);margin-top:6px;font-weight:400}
+.scr{flex:1;overflow-y:auto;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:24px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--b2);transform:translateY(-2px)}
+.ct{font-size:10px;letter-spacing:2.5px;color:var(--t3);margin-bottom:10px;text-transform:uppercase;font-weight:600}
+.cn{font-size:17px;font-weight:600;color:var(--t);margin-bottom:10px}
+.cd{font-size:13px;color:var(--t2);line-height:1.9}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:24px;text-align:center;transition:all .2s;cursor:default}
+.sc:hover{border-color:var(--b2);transform:translateY(-2px)}
+.sn{font-size:40px;font-weight:200;color:var(--t);line-height:1;letter-spacing:-2px}
+.sl{font-size:11px;color:var(--t3);margin-top:8px;letter-spacing:1.5px;text-transform:uppercase}
+
+.quote{background:var(--s1);border:1px solid var(--b1);border-left:3px solid var(--ac);border-radius:var(--r);padding:26px 30px}
+.qt{font-family:'DM Serif Display',serif;font-size:17px;color:var(--t2);line-height:2}
+.qs{font-size:11px;color:var(--t3);margin-top:14px;letter-spacing:1px}
+
+/* ── TRACKER v2: FULL WIDTH ROWS ── */
+.mnav{display:flex;align-items:center;gap:12px}
+.mbtn{background:var(--s2);border:1px solid var(--b1);border-radius:10px;color:var(--t2);
+  font-size:16px;width:40px;height:40px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.mbtn:hover{border-color:var(--b2);color:var(--t);background:var(--s3)}
+.mlbl{font-size:18px;font-weight:600;color:var(--t)}
+.msub{font-size:12px;color:var(--t3)}
+
+/* Big toggle rows */
+.trk-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.trow{display:flex;align-items:center;gap:16px;background:var(--s1);border:1px solid var(--b1);
+  border-radius:14px;padding:16px 20px;cursor:pointer;transition:all .22s;user-select:none;position:relative;overflow:hidden}
+.trow::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;transition:background .22s}
+.trow:hover{border-color:var(--b2);transform:translateX(3px)}
+.trow.done{border-color:rgba(124,92,191,.35);background:rgba(124,92,191,.07)}
+.trow.done::before{background:var(--ac2)}
+.trow-icon{font-size:24px;flex-shrink:0;width:40px;text-align:center}
+.trow-info{flex:1;min-width:0}
+.trow-name{font-size:15px;font-weight:600;color:var(--t);margin-bottom:4px}
+.trow-cat{font-size:10px;letter-spacing:1px;color:var(--t3);text-transform:uppercase}
+/* progress dots for month */
+.trow-dots{display:flex;gap:2px;flex-wrap:nowrap;overflow:hidden;margin-top:8px;max-width:calc(100% - 0px)}
+.tdot{width:10px;height:10px;border-radius:3px;background:var(--s3);border:1px solid var(--b1);flex-shrink:0;transition:all .12s;cursor:pointer}
+.tdot:hover{border-color:var(--b2);background:var(--b2);transform:scale(1.3)}
+.tdot.on{background:var(--ac);border-color:var(--ac2)}
+.tdot.today-dot{border-color:var(--ac2)!important}
+.trow-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.trow-streak{font-size:22px;font-weight:700;color:var(--ac2);line-height:1}
+.trow-streak-lbl{font-size:9px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;text-align:right}
+.trow-pct{font-size:12px;color:var(--t3);font-weight:500}
+.toggle-btn{width:44px;height:26px;border-radius:13px;background:var(--s3);border:1.5px solid var(--b2);
+  position:relative;transition:all .22s;flex-shrink:0}
+.toggle-btn::after{content:'';position:absolute;left:3px;top:50%;transform:translateY(-50%);
+  width:18px;height:18px;border-radius:50%;background:var(--t3);transition:all .22s}
+.trow.done .toggle-btn{background:rgba(124,92,191,.3);border-color:var(--ac2)}
+.trow.done .toggle-btn::after{left:calc(100% - 21px);background:var(--ac2)}
+
+/* stats bar */
+.trk-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* TRAINING */
+.wtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.wtab{background:var(--s1);border:1px solid var(--b1);border-radius:10px;color:var(--t3);
+  font-size:12px;padding:9px 18px;cursor:pointer;transition:all .2s;font-weight:500}
+.wtab.on,.wtab:hover{background:var(--s2);border-color:var(--b2);color:var(--t2)}
+.dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.dc{background:var(--s1);border:1px solid var(--b1);border-radius:14px;padding:16px 12px;
+  position:relative;overflow:hidden;transition:all .2s}
+.dc:hover{border-color:var(--b2);transform:translateY(-2px)}
+.dc.rest{opacity:.3}
+.dn2{font-size:9px;letter-spacing:2px;color:var(--t3);margin-bottom:6px;text-transform:uppercase;font-weight:600}
+.df{font-size:14px;color:var(--t);font-weight:600;margin-bottom:12px}
+.dex{list-style:none}
+.dex li{font-size:10px;color:var(--t2);padding:3px 0;border-bottom:1px solid var(--b1);display:flex;justify-content:space-between;gap:4px}
+.dex li span{color:var(--t3);font-size:9px;text-align:right}
+.ibar{position:absolute;bottom:0;left:0;height:2px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.rr{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:24px}
+.ri{text-align:center}
+.rl{font-size:10px;letter-spacing:1px;color:var(--t3);margin-top:8px;text-transform:uppercase}
+
+/* MENTAL */
+.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.mc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:22px;transition:all .2s}
+.mc:hover{border-color:var(--b2);transform:translateY(-2px)}
+.mic{font-size:26px;margin-bottom:14px}
+.mt2{font-size:10px;letter-spacing:2px;color:var(--t3);margin-bottom:10px;text-transform:uppercase;font-weight:600}
+.md{font-size:12px;color:var(--t2);line-height:1.9}
+
+/* BOOKS */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.bc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:20px;transition:all .2s;position:relative;overflow:hidden}
+.bc:hover{border-color:var(--b2);transform:translateY(-2px)}
+.bc::after{content:'';position:absolute;top:0;left:0;width:2px;height:100%;background:var(--ac);opacity:.5}
+.bn{font-size:26px;font-weight:200;color:var(--b2);line-height:1;margin-bottom:10px}
+.bt{font-size:14px;color:var(--t);font-weight:600;margin-bottom:4px}
+.ba{font-size:10px;color:var(--t3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.bw{font-size:12px;color:var(--t2);line-height:1.8}
+.btag{font-size:10px;padding:4px 10px;background:var(--s3);color:var(--t3);border-radius:20px;margin-top:10px;display:inline-block;border:1px solid var(--b1)}
+
+/* ART */
+.cvwrap{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:20px}
+.cvhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cvtit{font-size:14px;color:var(--t2);font-weight:600}
+.cvbtns{display:flex;gap:8px}
+.cvbtn{background:var(--s2);border:1px solid var(--b1);color:var(--t3);font-size:12px;
+  padding:8px 16px;cursor:pointer;border-radius:10px;transition:all .2s;font-weight:500}
+.cvbtn:hover{border-color:var(--b2);color:var(--t2)}
+canvas.cv{display:block;width:100%;height:260px;cursor:crosshair;border-radius:12px;border:1px solid var(--b1)}
+.btools{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.bb{background:var(--s2);border:1px solid var(--b1);color:var(--t3);font-size:11px;
+  padding:7px 14px;cursor:pointer;border-radius:10px;transition:all .2s;font-weight:500}
+.bb.on,.bb:hover{background:var(--s3);border-color:var(--b2);color:var(--t2)}
+.sw{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color .15s;flex-shrink:0}
+.sw.on{border-color:rgba(255,255,255,.55)}
+.szr{-webkit-appearance:none;width:80px;height:3px;background:var(--b2);outline:none;cursor:pointer;border-radius:2px}
+.szr::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--t3);border-radius:50%;transition:background .15s}
+.szr:hover::-webkit-slider-thumb{background:var(--t2)}
+
+/* TOOLS */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.tc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:26px;
+  display:flex;flex-direction:column;gap:14px;text-decoration:none;color:inherit;transition:all .25s;position:relative}
+.tc:hover{border-color:var(--b2);transform:translateY(-3px);box-shadow:0 24px 48px rgba(0,0,0,.35)}
+.tic{width:48px;height:48px;background:var(--s3);border:1px solid var(--b2);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:22px}
+.tn{font-size:15px;color:var(--t);font-weight:600}
+.td{font-size:12px;color:var(--t2);line-height:1.8}
+.ta{position:absolute;top:18px;right:18px;color:var(--t3);font-size:16px}
+
+/* MEALS */
+.mgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.mec{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:20px}
+.met{font-size:9px;letter-spacing:2px;color:var(--t3);margin-bottom:6px;text-transform:uppercase;font-weight:600}
+.men{font-size:15px;color:var(--t);font-weight:600;margin-bottom:12px}
+.mel{list-style:none}
+.mel li{font-size:12px;color:var(--t2);padding:5px 0;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:8px}
+.mel li::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--t3);flex-shrink:0}
+
+/* TL */
+.tlwrap{position:relative;padding-left:28px}
+.tlwrap::before{content:'';position:absolute;left:5px;top:8px;bottom:0;width:1px;background:linear-gradient(var(--b2),transparent)}
+.tli{position:relative;margin-bottom:30px}
+.tldot{position:absolute;left:-24px;top:5px;width:12px;height:12px;border:1px solid var(--b2);border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.tldot::after{content:'';width:4px;height:4px;background:var(--t3);border-radius:50%}
+.tlph{font-size:10px;letter-spacing:2px;color:var(--t3);margin-bottom:4px;text-transform:uppercase}
+.tln{font-size:17px;font-weight:600;color:var(--t);margin-bottom:6px}
+.tltx{font-size:13px;color:var(--t2);line-height:2;max-width:520px}
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="ring"></div>
+<canvas id="c3"></canvas>
+
+<div id="app">
+  <div id="top">
+    <div class="logo">Sala Blanca <small>/ Sistema Ayanokoji</small></div>
+    <div id="clk"></div>
+    <div class="online"><div class="pip"></div>Activo</div>
+  </div>
+
+  <nav id="side">
+    <button class="nb on" onclick="go(0)"><svg viewBox="0 0 24 24"><polygon points="12,2 2,7 2,17 12,22 22,17 22,7"/></svg><span class="tip">Inicio</span></button>
+    <button class="nb" onclick="go(1)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="tip">Tracker</span></button>
+    <button class="nb" onclick="go(2)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h12M4 14h8M4 18h10"/></svg><span class="tip">Entreno</span></button>
+    <button class="nb" onclick="go(3)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg><span class="tip">Mental</span></button>
+    <button class="nb" onclick="go(4)"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="tip">Arte</span></button>
+    <button class="nb" onclick="go(5)"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="tip">Libros</span></button>
+    <button class="nb" onclick="go(6)"><svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg><span class="tip">Nutrición</span></button>
+    <button class="nb" onclick="go(7)"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span class="tip">Tools</span></button>
+  </nav>
+
+  <div id="cont">
+
+    <!-- 0 INICIO -->
+    <div class="pg on" id="p0">
+      <div class="ph"><div><div class="pt">Sistema activo</div><div class="ps">Protocolo Ayanokoji · 90 días</div></div></div>
+      <div class="scr">
+        <div class="quote" style="margin-bottom:18px">
+          <p class="qt">"No necesito que me entiendan.<br>Solo necesito que el resultado sea correcto."</p>
+          <p class="qs">— Kiyotaka Ayanokoji</p>
+        </div>
+        <div class="g4" style="margin-bottom:18px">
+          <div class="sc"><div class="sn" id="dc0">0</div><div class="sl">Días activos</div></div>
+          <div class="sc"><div class="sn">12</div><div class="sl">Hábitos</div></div>
+          <div class="sc"><div class="sn">3</div><div class="sl">Fases</div></div>
+          <div class="sc"><div class="sn">0</div><div class="sl">Excusas</div></div>
+        </div>
+        <div class="g3" style="margin-bottom:18px">
+          <div class="card"><div class="ct">Principio 01</div><div class="cn">Silencio</div><p class="cd">Nunca reveles tu nivel real. La información que guardas vale más que la que muestras.</p></div>
+          <div class="card"><div class="ct">Principio 02</div><div class="cn">Consistencia</div><p class="cd">Un hábito mediocre todos los días destruye a la perfección esporádica.</p></div>
+          <div class="card"><div class="ct">Principio 03</div><div class="cn">Análisis</div><p class="cd">Cada persona es información. Estudia los entornos. Muévete un paso adelante.</p></div>
+        </div>
+        <div class="tlwrap">
+          <div class="tli"><div class="tldot"></div><div class="tlph">Fase 1 · Sem 1–3</div><div class="tln">Instalación del sistema</div><p class="tltx">Rutina mínima irrompible. 6:00 sin snooze, ejercicio base, lectura 1h, diario nocturno. Se mide adherencia.</p></div>
+          <div class="tli"><div class="tldot"></div><div class="tlph">Fase 2 · Sem 4–6</div><div class="tln">Expansión controlada</div><p class="tltx">La rutina ya no se piensa. Sube el volumen, cardio, ajedrez, observación de personas.</p></div>
+          <div class="tli"><div class="tldot"></div><div class="tlph">Fase 3 · Sem 7–12</div><div class="tln">Modo Ayanokoji</div><p class="tltx">Automatización total. Calidad sobre cantidad. Cada acción es deliberada. Este es el tú que regresa.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1 TRACKER -->
+    <div class="pg" id="p1">
+      <div class="ph">
+        <div><div class="pt">Habit tracker</div><div class="ps">Toca el toggle para marcar hoy · los puntos son días del mes</div></div>
+        <div class="mnav">
+          <button class="mbtn" onclick="cm(-1)">←</button>
+          <span class="mlbl" id="mL">Mes 1</span>
+          <button class="mbtn" onclick="cm(1)">→</button>
+          <span class="msub" id="mS">Instalación</span>
+        </div>
+      </div>
+      <div class="scr">
+        <div class="trk-list" id="trkList"></div>
+        <div class="trk-stats" id="trkStats"></div>
+      </div>
+    </div>
+
+    <!-- 2 ENTRENO -->
+    <div class="pg" id="p2">
+      <div class="ph"><div><div class="pt">Entrenamiento</div><div class="ps">Rutina física progresiva</div></div></div>
+      <div class="scr">
+        <div class="wtabs" id="wTabs"></div>
+        <div class="dgrid" id="dGrid"></div>
+        <div class="rr" id="rr"></div>
+      </div>
+    </div>
+
+    <!-- 3 MENTAL -->
+    <div class="pg" id="p3">
+      <div class="ph"><div><div class="pt">Entrenamiento mental</div><div class="ps">Mente fría · análisis constante</div></div></div>
+      <div class="scr">
+        <div class="mcards" style="margin-bottom:18px">
+          <div class="mc"><div class="mic">♟</div><div class="mt2">Ajedrez</div><p class="md">20 min en lichess. Puzzles tácticos primero. El objetivo es reconocer patrones, no solo ganar.</p></div>
+          <div class="mc"><div class="mic">◈</div><div class="mt2">Observación</div><p class="md">3 observaciones diarias sobre personas. ¿Qué motivó su reacción? ¿Qué patrón repiten?</p></div>
+          <div class="mc"><div class="mic">◎</div><div class="mt2">Lectura 1h</div><p class="md">Sin teléfono. Psicología, estrategia, filosofía estoica, historia. Leer es cargar el arma.</p></div>
+          <div class="mc"><div class="mic">◇</div><div class="mt2">Regulación</div><p class="md">3 segundos antes de reaccionar. No elimines las emociones — no las muestres.</p></div>
+          <div class="mc"><div class="mic">▣</div><div class="mt2">Meditación</div><p class="md">10 min al despertar. Cuenta respiraciones del 1 al 10. Si pierdes el hilo, vuelves a 1.</p></div>
+          <div class="mc"><div class="mic">▷</div><div class="mt2">Silencio</div><p class="md">Escucha el doble de lo que hablas. El que más sabe del otro tiene más poder.</p></div>
+        </div>
+        <div class="quote"><p class="qt">La emoción visible es una debilidad. El análisis es una fortaleza.</p><p class="qs">— Protocolo mental · Sala Blanca</p></div>
+      </div>
+    </div>
+
+    <!-- 4 ARTE -->
+    <div class="pg" id="p4">
+      <div class="ph"><div><div class="pt">Arte</div><div class="ps">Dibujo · caligrafía · 20 min/día</div></div></div>
+      <div class="scr">
+        <div class="g2" style="margin-bottom:16px">
+          <div class="cvwrap">
+            <div class="cvhdr"><span class="cvtit">Dibujo libre</span><div class="cvbtns"><button class="cvbtn" onclick="clrCV('d')">Limpiar</button><button class="cvbtn" onclick="savCV('d')">Guardar</button></div></div>
+            <canvas class="cv" id="cvD" height="260" style="background:#07070b"></canvas>
+            <div class="btools">
+              <button class="bb on" onclick="sBr('d','pen',this)">Lápiz</button>
+              <button class="bb" onclick="sBr('d','brush',this)">Pincel</button>
+              <button class="bb" onclick="sBr('d','eraser',this)">Borrar</button>
+              <div style="width:1px;height:16px;background:var(--b1)"></div>
+              <div class="sw on" style="background:#a07ee0" onclick="sCol('d','#a07ee0',this)"></div>
+              <div class="sw" style="background:#f0f0f5" onclick="sCol('d','#f0f0f5',this)"></div>
+              <div class="sw" style="background:#606080" onclick="sCol('d','#606080',this)"></div>
+              <div class="sw" style="background:#4ade80" onclick="sCol('d','#4ade80',this)"></div>
+              <div class="sw" style="background:#f87171" onclick="sCol('d','#f87171',this)"></div>
+              <div style="width:1px;height:16px;background:var(--b1)"></div>
+              <input type="range" class="szr" min="1" max="20" value="3" oninput="sSz('d',this.value)">
+            </div>
+          </div>
+          <div class="cvwrap">
+            <div class="cvhdr"><span class="cvtit">Caligrafía</span><div class="cvbtns"><button class="cvbtn" onclick="clrCV('c')">Limpiar</button><button class="cvbtn" onclick="savCV('c')">Guardar</button></div></div>
+            <canvas class="cv" id="cvC" height="260" style="background:#07070b"></canvas>
+            <div class="btools">
+              <button class="bb on" onclick="sBr('c','calli',this)">Pluma</button>
+              <button class="bb" onclick="sBr('c','brush',this)">Pincel</button>
+              <button class="bb" onclick="sBr('c','eraser',this)">Borrar</button>
+              <div style="width:1px;height:16px;background:var(--b1)"></div>
+              <div class="sw on" style="background:#f0f0f5" onclick="sCol('c','#f0f0f5',this)"></div>
+              <div class="sw" style="background:#a07ee0" onclick="sCol('c','#a07ee0',this)"></div>
+              <div class="sw" style="background:#8080a0" onclick="sCol('c','#8080a0',this)"></div>
+              <div style="width:1px;height:16px;background:var(--b1)"></div>
+              <input type="range" class="szr" min="2" max="28" value="6" oninput="sSz('c',this.value)">
+            </div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="card"><div class="ct">Dibujo · Fases</div><div class="cn">Línea → Forma → Retrato</div><p class="cd">Fase 1: líneas paralelas perfectas. Fase 2: sólidos en perspectiva. Fase 3: un retrato por semana.</p></div>
+          <div class="card"><div class="ct">Caligrafía · Fases</div><div class="cn">Block → Cursiva → Estilo</div><p class="cd">Fase 1: letra block uniforme. Fase 2: cursiva a 55°. Fase 3: tu firma y estilo únicos.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 LIBROS -->
+    <div class="pg" id="p5">
+      <div class="ph"><div><div class="pt">Lecturas</div><div class="ps">8 libros obligatorios · 90 días</div></div></div>
+      <div class="scr">
+        <div class="bgrid">
+          <div class="bc"><div class="bn">01</div><div class="bt">Las 48 leyes del poder</div><div class="ba">Robert Greene</div><p class="bw">Manual de estrategia social. Cada ley es un patrón que Ayanokoji aplica sin pensarlo.</p><span class="btag">Estrategia</span></div>
+          <div class="bc"><div class="bn">02</div><div class="bt">El arte de la guerra</div><div class="ba">Sun Tzu</div><p class="bw">La base. Conoce el terreno, el enemigo y a ti mismo. 2500 años vigente.</p><span class="btag">Clásico</span></div>
+          <div class="bc"><div class="bn">03</div><div class="bt">Meditaciones</div><div class="ba">Marco Aurelio</div><p class="bw">Estoicismo puro. El diario privado del hombre más poderoso del mundo.</p><span class="btag">Filosofía</span></div>
+          <div class="bc"><div class="bn">04</div><div class="bt">Psicología de la influencia</div><div class="ba">Robert Cialdini</div><p class="bw">Los 6 principios que mueven el comportamiento humano. Úsalos o defiéndete.</p><span class="btag">Psicología</span></div>
+          <div class="bc"><div class="bn">05</div><div class="bt">El príncipe</div><div class="ba">Maquiavelo</div><p class="bw">Análisis descarnado del poder. Un espejo de la naturaleza humana real.</p><span class="btag">Estrategia</span></div>
+          <div class="bc"><div class="bn">06</div><div class="bt">Hábitos atómicos</div><div class="ba">James Clear</div><p class="bw">La ciencia detrás de este sistema. Leerlo en semana 1 da contexto a todo.</p><span class="btag">Sistema</span></div>
+          <div class="bc"><div class="bn">07</div><div class="bt">El hombre en busca de sentido</div><div class="ba">Viktor Frankl</div><p class="bw">Disciplina mental extrema. Si Frankl pudo en un campo, tú puedes levantarte.</p><span class="btag">Resiliencia</span></div>
+          <div class="bc"><div class="bn">08</div><div class="bt">Fluir (Flow)</div><div class="ba">Csikszentmihalyi</div><p class="bw">Cómo entrar en rendimiento óptimo. Clave para el entrenamiento intenso.</p><span class="btag">Rendimiento</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 NUTRICIÓN -->
+    <div class="pg" id="p6">
+      <div class="ph"><div><div class="pt">Nutrición</div><div class="ps">Plan 90 días · sin excepciones</div></div></div>
+      <div class="scr">
+        <div class="mgrid2">
+          <div class="mec"><div class="met">06:30 · Desayuno</div><div class="men">Activación</div><ul class="mel"><li>3 huevos revueltos</li><li>Avena con agua</li><li>1 fruta</li><li>Café negro sin azúcar</li><li>500ml agua</li></ul></div>
+          <div class="mec"><div class="met">10:00 · Snack</div><div class="men">Sostenido</div><ul class="mel"><li>Nueces 30g</li><li>1 fruta</li><li>300ml agua</li></ul></div>
+          <div class="mec"><div class="met">13:00 · Almuerzo</div><div class="men">Rendimiento</div><ul class="mel"><li>Pollo o atún</li><li>Arroz integral</li><li>Brócoli / ensalada</li><li>500ml agua</li></ul></div>
+          <div class="mec"><div class="met">16:00 · Pre-entreno</div><div class="men">Combustible</div><ul class="mel"><li>Tostada integral</li><li>1 plátano</li><li>Café negro (opcional)</li><li>400ml agua</li></ul></div>
+          <div class="mec"><div class="met">19:30 · Cena</div><div class="men">Recuperación</div><ul class="mel"><li>Pescado o pavo</li><li>Verduras al vapor</li><li>Sin carbos simples</li><li>500ml agua</li></ul></div>
+          <div class="mec"><div class="met">Reglas fijas</div><div class="men">Sin excepciones</div><ul class="mel"><li>2.5L agua/día mínimo</li><li>Sin refrescos ni azúcar</li><li>Sin alcohol 90 días</li><li>Sin ultraprocesados</li></ul></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 TOOLS -->
+    <div class="pg" id="p7">
+      <div class="ph"><div><div class="pt">Herramientas</div><div class="ps">Accesos directos del sistema</div></div></div>
+      <div class="scr">
+        <div class="tgrid">
+          <a class="tc" href="https://lichess.org" target="_blank"><span class="ta">↗</span><div class="tic">♟</div><div class="tn">Lichess</div><p class="td">Ajedrez gratuito. Puzzles tácticos 20 min/día. El mejor entrenador táctico online.</p></a>
+          <a class="tc" href="https://claude.ai" target="_blank"><span class="ta">↗</span><div class="tic">◎</div><div class="tn">Asistente IA</div><p class="td">Acceso directo a Claude. Ajustes al plan, estrategia, preguntas, motivación.</p></a>
+          <a class="tc" href="https://www.youtube.com/results?search_query=calistenia+principiantes" target="_blank"><span class="ta">↗</span><div class="tic">▷</div><div class="tn">Calistenia</div><p class="td">Entrenamiento en casa sin equipamiento. Solo cuerpo y disciplina.</p></a>
+          <a class="tc" href="https://www.youtube.com/results?search_query=calligraphy+beginner+tutorial" target="_blank"><span class="ta">↗</span><div class="tic">✒</div><div class="tn">Caligrafía</div><p class="td">Tutoriales desde cero. Block → cursiva → estilo propio.</p></a>
+          <a class="tc" href="https://www.youtube.com/results?search_query=drawing+fundamentals+lines+shapes" target="_blank"><span class="ta">↗</span><div class="tic">✏</div><div class="tn">Dibujo</div><p class="td">Fundamentos: control de línea, formas, perspectiva básica.</p></a>
+          <a class="tc" href="https://www.goodreads.com" target="_blank"><span class="ta">↗</span><div class="tic">◈</div><div class="tn">Goodreads</div><p class="td">Rastrea los 8 libros del sistema. Progreso de lectura en 90 días.</p></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// CURSOR
+const CUR=document.getElementById('cur'),RING=document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;CUR.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`});
+(function ar(){rx+=(mx-rx)*.09;ry+=(my-ry)*.09;RING.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;requestAnimationFrame(ar)})();
+document.querySelectorAll('a,button,.card,.tc,.bc,.mc,.mec,.nb,.sc,.trow').forEach(el=>{
+  el.addEventListener('mouseenter',()=>RING.classList.add('h'));
+  el.addEventListener('mouseleave',()=>RING.classList.remove('h'));
+});
+
+// CLOCK
+(function tc(){const n=new Date();document.getElementById('clk').textContent=n.toLocaleTimeString('es',{hour12:false});setTimeout(tc,1000)})();
+
+// THREE.JS
+(function(){
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,1000);
+  cam.position.z=10;
+  const rend=new THREE.WebGLRenderer({canvas:document.getElementById('c3'),antialias:true,alpha:true});
+  rend.setSize(innerWidth,innerHeight);rend.setPixelRatio(Math.min(devicePixelRatio,2));
+  const sMat=new THREE.ShaderMaterial({
+    transparent:true,uniforms:{uT:{value:0}},
+    vertexShader:`uniform float uT;varying vec3 vN,vP;void main(){vN=normal;vP=position;float d=sin(position.x*2.5+uT*.6)*.05+sin(position.y*3.+uT*.4)*.04;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*d,1.);}`,
+    fragmentShader:`varying vec3 vN,vP;uniform float uT;void main(){float rim=pow(1.-max(0.,dot(normalize(vN),vec3(0.,0.,1.))),3.5);float lat=sin(vP.y*6.+uT*.3)*.5+.5;vec3 c=mix(vec3(.1,.09,.15),vec3(.48,.36,.75),rim*.45+lat*.06);gl_FragColor=vec4(c,rim*.35+.02);}`
+  });
+  const sph=new THREE.Mesh(new THREE.SphereGeometry(1.8,64,64),sMat);scene.add(sph);
+  const wire=new THREE.Mesh(new THREE.IcosahedronGeometry(2.5,2),new THREE.MeshBasicMaterial({color:0x1e1e30,wireframe:true,transparent:true,opacity:.05}));scene.add(wire);
+  const rings=[];[[2.7,.5,.08],[3.1,1.2,.05],[3.5,2.,.03],[3.9,2.7,.02]].forEach(([r,rx2,op])=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,.003,4,200),new THREE.MeshBasicMaterial({color:0x2a2a40,transparent:true,opacity:op}));m.rotation.x=rx2;scene.add(m);rings.push(m);});
+  const N=1800,pos=new Float32Array(N*3),col=new Float32Array(N*3);const pal=[new THREE.Color(0x2a2a3c),new THREE.Color(0x4a3880),new THREE.Color(0x1a1a28)];
+  for(let i=0;i<N;i++){const r=5+Math.random()*10,t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1);pos[i*3]=r*Math.sin(p)*Math.cos(t);pos[i*3+1]=r*Math.sin(p)*Math.sin(t);pos[i*3+2]=r*Math.cos(p);const c=pal[i%3];col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+  const pG=new THREE.BufferGeometry();pG.setAttribute('position',new THREE.BufferAttribute(pos,3));pG.setAttribute('color',new THREE.BufferAttribute(col,3));scene.add(new THREE.Points(pG,new THREE.PointsMaterial({size:.015,vertexColors:true,transparent:true,opacity:.5})));
+  const core=new THREE.Mesh(new THREE.OctahedronGeometry(.5,0),new THREE.MeshBasicMaterial({color:0x5a4a8a,wireframe:true,transparent:true,opacity:.2}));scene.add(core);
+  const floaters=[];for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.05+Math.random()*.07,6,6),new THREE.MeshBasicMaterial({color:i%2?0x3a2a58:0x1e1e30,transparent:true,opacity:.3}));m.position.set((Math.random()-.5)*12,(Math.random()-.5)*7,-2+(Math.random()-.5)*3);m.userData={ox:m.position.x,oy:m.position.y,sp:.3+Math.random()*.4,ph:Math.random()*Math.PI*2};scene.add(m);floaters.push(m);}
+  let t=0,mmx=0,mmy=0;
+  document.addEventListener('mousemove',e=>{mmx=(e.clientX/innerWidth-.5)*1.2;mmy=(e.clientY/innerHeight-.5)*1.2;});
+  (function anim(){requestAnimationFrame(anim);t+=.004;sMat.uniforms.uT.value=t;sph.rotation.y=t*.14+mmx*.08;sph.rotation.x=t*.05+mmy*.06;wire.rotation.y=t*.07+mmx*.04;wire.rotation.x=t*.03+mmy*.02;rings.forEach((r,i)=>{r.rotation.z=t*(.025+i*.012);r.rotation.x+=.0002;});core.rotation.y=t*.7;core.rotation.x=t*.4;floaters.forEach(f=>{f.position.y=f.userData.oy+Math.sin(t*f.userData.sp+f.userData.ph)*.3;f.position.x=f.userData.ox+Math.cos(t*f.userData.sp*.5+f.userData.ph)*.18;});rend.render(scene,cam);})();
+  window.addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();rend.setSize(innerWidth,innerHeight);});
+})();
+
+// NAV
+function go(i){document.querySelectorAll('.pg').forEach((p,j)=>p.classList.toggle('on',j===i));document.querySelectorAll('.nb').forEach((b,j)=>b.classList.toggle('on',j===i));}
+
+// TRACKER
+const HABITS=[
+  {n:'Despertar 6:00',c:'disc',e:'🌅'},
+  {n:'Ejercicio',c:'body',e:'💪'},
+  {n:'Meditación 10 min',c:'mind',e:'🧘'},
+  {n:'Lectura 1h',c:'mind',e:'📖'},
+  {n:'Ajedrez',c:'mind',e:'♟'},
+  {n:'Diario nocturno',c:'disc',e:'📝'},
+  {n:'2.5L agua',c:'body',e:'💧'},
+  {n:'Sin azúcar',c:'body',e:'🚫'},
+  {n:'Dibujo 20 min',c:'art',e:'✏️'},
+  {n:'Caligrafía 20 min',c:'art',e:'✒️'},
+  {n:'Observación social',c:'mind',e:'👁'},
+  {n:'Cama 23:00',c:'disc',e:'🌙'},
+];
+const CC={body:{bg:'rgba(248,113,113,.12)',c:'#f87171',l:'Físico'},mind:{bg:'rgba(124,92,191,.15)',c:'#c4b5fd',l:'Mental'},disc:{bg:'rgba(150,150,180,.1)',c:'#9898b8',l:'Disciplina'},art:{bg:'rgba(74,222,128,.1)',c:'#6ee7b7',l:'Arte'}};
+const MDAYS=[31,28,31],MNAMES=[['Mes 1','Instalación'],['Mes 2','Expansión'],['Mes 3','Modo Ayano']];
+let cMo=0;
+const ST=JSON.parse(localStorage.getItem('sb6')||'{}');
+const TODAY=new Date().getDate();
+
+function gk(m,h,d){return`${m}_${h}_${d}`;}
+
+function renderTracker(){
+  document.getElementById('mL').textContent=MNAMES[cMo][0];
+  document.getElementById('mS').textContent=MNAMES[cMo][1];
+  const days=MDAYS[cMo];
+  let h='';
+  HABITS.forEach((hab,hi)=>{
+    let done=0,streak=0;
+    for(let d=1;d<=days;d++)if(ST[gk(cMo,hi,d)])done++;
+    for(let d=days;d>=1;d--){if(ST[gk(cMo,hi,d)])streak++;else break;}
+    const pct=Math.round(done/days*100);
+    const todayOn=ST[gk(cMo,hi,TODAY)]||false;
+    const cat=CC[hab.c];
+    // dots
+    let dots='';
+    for(let d=1;d<=days;d++){
+      const on=ST[gk(cMo,hi,d)];
+      const isT=(d===TODAY&&cMo===0);
+      dots+=`<div class="tdot${on?' on':''}${isT?' today-dot':''}" onclick="event.stopPropagation();tDay(${hi},${d})" title="Día ${d}"></div>`;
+    }
+    h+=`<div class="trow${todayOn?' done':''}" onclick="toggleToday(${hi})">
+      <div class="trow-icon">${hab.e}</div>
+      <div class="trow-info">
+        <div class="trow-name">${hab.n}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span class="trow-cat" style="font-size:10px;letter-spacing:1px;color:${cat.c};background:${cat.bg};padding:2px 8px;border-radius:20px;font-weight:500">${cat.l}</span>
+          <span style="font-size:11px;color:var(--t3)">${pct}% este mes</span>
+        </div>
+        <div class="trow-dots">${dots}</div>
+      </div>
+      <div class="trow-right">
+        <div class="trow-streak">${streak}</div>
+        <div class="trow-streak-lbl">días</div>
+        <div class="toggle-btn"></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('trkList').innerHTML=h;
+
+  // Stats
+  let tot=days*HABITS.length,doneAll=0,perf=0,maxS=0,cs=0;
+  for(let d=1;d<=days;d++){let dd=0;HABITS.forEach((_,hi)=>{if(ST[gk(cMo,hi,d)])dd++;});doneAll+=dd;if(dd===HABITS.length){perf++;cs++;}else cs=0;if(cs>maxS)maxS=cs;}
+  document.getElementById('trkStats').innerHTML=`
+    <div class="sc"><div class="sn">${doneAll}</div><div class="sl">Checks</div></div>
+    <div class="sc"><div class="sn">${Math.round(doneAll/tot*100)||0}%</div><div class="sl">Cumplimiento</div></div>
+    <div class="sc"><div class="sn">${perf}</div><div class="sl">Días perfectos</div></div>
+    <div class="sc"><div class="sn">${maxS}</div><div class="sl">Racha máx</div></div>`;
+}
+function toggleToday(hi){const k=gk(cMo,hi,TODAY);ST[k]=!ST[k];localStorage.setItem('sb6',JSON.stringify(ST));renderTracker();}
+function tDay(hi,d){const k=gk(cMo,hi,d);ST[k]=!ST[k];localStorage.setItem('sb6',JSON.stringify(ST));renderTracker();}
+function cm(d){cMo=Math.max(0,Math.min(2,cMo+d));renderTracker();}
+renderTracker();
+let da=0;for(const k in ST)if(ST[k])da++;
+document.getElementById('dc0').textContent=Math.min(Math.floor(da/HABITS.length),90);
+
+// TRAINING
+const WKS=[{l:'Sem 1–2',s:'Inicio'},{l:'Sem 3–4',s:'Base'},{l:'Sem 5–6',s:'Volumen'},{l:'Sem 7–9',s:'Fuerza'},{l:'Sem 10–12',s:'Ayano'}];
+const WD=[
+  [{n:'Lun',f:'Empuje',v:38,e:[['Flexiones','3×10'],['Diamante','3×8'],['Fondos','3×10']]},{n:'Mar',f:'Piernas',v:42,e:[['Sentadillas','3×15'],['Zancadas','3×10'],['Puente','3×20']]},{n:'Mié',f:'Cardio',v:32,e:[['Caminata','20 min'],['Jacks','3×30'],['Estiram.','10 min']]},{n:'Jue',f:'Tirón',v:38,e:[['Superman','3×12'],['Remo','3×10'],['Curl','3×12']]},{n:'Vie',f:'Full body',v:52,e:[['Burpees','3×8'],['Flexiones','3×12'],['Sentadillas','3×15']]},{n:'Sáb',f:'Activo',v:22,e:[['Caminata','30 min'],['Movilidad','15 min']]},{n:'Dom',f:'Descanso',v:0,e:[['Recuperación','—'],['Prepara sem.','—']],r:true}],
+  [{n:'Lun',f:'Empuje+',v:58,e:[['Flexiones','4×12'],['Pike','3×10'],['Fondos','3×12']]},{n:'Mar',f:'Core',v:62,e:[['Sentadillas','4×15'],['Búlgaras','3×8'],['Plancha','3×45s']]},{n:'Mié',f:'HIIT',v:76,e:[['Sprint 20s','8 rnd'],['Cuerda','3×2min'],['Cool down','5 min']]},{n:'Jue',f:'Tirón+',v:58,e:[['Dominadas','3×6'],['Remo inv.','3×10'],['Curl','3×12']]},{n:'Vie',f:'AMRAP',v:80,e:[['10 flex','loop'],['15 sq','loop'],['10 burp','20 min']]},{n:'Sáb',f:'Cardio',v:30,e:[['Ciclismo','45 min'],['Estiram.','20 min']]},{n:'Dom',f:'Descanso',v:0,e:[['Foam roller','—'],['Diario','—']],r:true}],
+];
+let wk=0;
+function rW(){
+  document.getElementById('wTabs').innerHTML=WKS.map((w,i)=>`<button class="wtab${i===wk?' on':''}" onclick="selW(${i})">${w.l} <span style="font-size:10px;opacity:.6">${w.s}</span></button>`).join('');
+  const data=WD[Math.min(wk,WD.length-1)];
+  document.getElementById('dGrid').innerHTML=data.map(d=>`<div class="dc${d.r?' rest':''}"><div class="dn2">${d.n}</div><div class="df">${d.f}</div><ul class="dex">${d.e.map(e=>`<li>${e[0]}<span>${e[1]}</span></li>`).join('')}</ul><div class="ibar" style="width:${d.v}%"></div></div>`).join('');
+  const rD=[{l:'Fuerza',p:35+wk*12,c:'#a07ee0'},{l:'Cardio',p:20+wk*12,c:'#6b6b88'},{l:'Mental',p:55+wk*7,c:'#c4b5fd'},{l:'Disciplina',p:45+wk*9,c:'#9898b8'}];
+  const R=34,CV=2*Math.PI*R;
+  document.getElementById('rr').innerHTML=rD.map(r=>{const p=Math.min(r.p,100),off=CV-p/100*CV;return`<div class="ri"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" fill="none" stroke="rgba(255,255,255,.04)" stroke-width="4.5"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="${r.c}" stroke-width="4.5" stroke-dasharray="${CV}" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 42 42)"/><text x="42" y="42" text-anchor="middle" dominant-baseline="central" fill="${r.c}" font-family="Inter,sans-serif" font-size="13" font-weight="500">${p}%</text></svg><div class="rl">${r.l}</div></div>`;}).join('');
+}
+function selW(i){wk=i;rW();}rW();
+
+// CANVASES
+const CVS={d:{id:'cvD',brush:'pen',color:'#a07ee0',size:3,dn:false,lx:0,ly:0},c:{id:'cvC',brush:'calli',color:'#f0f0f5',size:6,dn:false,lx:0,ly:0}};
+function initCV(k){const s=CVS[k],cv=document.getElementById(s.id);cv.width=cv.offsetWidth||500;cv.height=260;const ctx=cv.getContext('2d');ctx.fillStyle='#07070b';ctx.fillRect(0,0,cv.width,cv.height);if(k==='c'){ctx.strokeStyle='rgba(255,255,255,.03)';ctx.lineWidth=.5;for(let y=40;y<cv.height;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cv.width,y);ctx.stroke();}}
+  function gp(e){const r=cv.getBoundingClientRect();return e.touches?{x:(e.touches[0].clientX-r.left)*(cv.width/r.width),y:(e.touches[0].clientY-r.top)*(cv.height/r.height)}:{x:(e.clientX-r.left)*(cv.width/r.width),y:(e.clientY-r.top)*(cv.height/r.height)};}
+  cv.addEventListener('mousedown',e=>{s.dn=true;const p=gp(e);s.lx=p.x;s.ly=p.y;});
+  cv.addEventListener('mousemove',e=>{if(!s.dn)return;const p=gp(e),c=cv.getContext('2d');c.beginPath();if(s.brush==='eraser'){c.globalCompositeOperation='destination-out';c.lineWidth=20;}else{c.globalCompositeOperation='source-over';c.lineWidth=s.brush==='calli'?s.size*Math.abs(Math.cos(Math.atan2(p.y-s.ly,p.x-s.lx)))+1:s.size;}c.strokeStyle=s.brush==='eraser'?'rgba(0,0,0,1)':s.color;c.lineCap='round';c.lineJoin='round';c.moveTo(s.lx,s.ly);c.lineTo(p.x,p.y);c.stroke();s.lx=p.x;s.ly=p.y;});
+  cv.addEventListener('mouseup',()=>s.dn=false);cv.addEventListener('mouseleave',()=>s.dn=false);
+  cv.addEventListener('touchstart',e=>{e.preventDefault();s.dn=true;const p=gp(e);s.lx=p.x;s.ly=p.y;},{passive:false});
+  cv.addEventListener('touchmove',e=>{if(!s.dn)return;e.preventDefault();const p=gp(e),c=cv.getContext('2d');c.beginPath();c.globalCompositeOperation='source-over';c.lineWidth=s.brush==='calli'?s.size*Math.abs(Math.cos(Math.atan2(p.y-s.ly,p.x-s.lx)))+1:s.size;c.strokeStyle=s.color;c.lineCap='round';c.lineJoin='round';c.moveTo(s.lx,s.ly);c.lineTo(p.x,p.y);c.stroke();s.lx=p.x;s.ly=p.y;},{passive:false});
+  cv.addEventListener('touchend',()=>s.dn=false);}
+window.addEventListener('load',()=>{initCV('d');initCV('c');});
+function sBr(k,t,btn){CVS[k].brush=t;btn.closest('.btools').querySelectorAll('.bb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+function sCol(k,c,el){CVS[k].color=c;el.closest('.btools').querySelectorAll('.sw').forEach(s=>s.classList.remove('on'));el.classList.add('on');if(CVS[k].brush==='eraser')CVS[k].brush='pen';}
+function sSz(k,v){CVS[k].size=parseInt(v);}
+function clrCV(k){const s=CVS[k],cv=document.getElementById(s.id),c=cv.getContext('2d');c.fillStyle='#07070b';c.fillRect(0,0,cv.width,cv.height);if(k==='c'){c.strokeStyle='rgba(255,255,255,.03)';c.lineWidth=.5;for(let y=40;y<cv.height;y+=40){c.beginPath();c.moveTo(0,y);c.lineTo(cv.width,y);c.stroke();}}}
+function savCV(k){const cv=document.getElementById(CVS[k].id),a=document.createElement('a');a.download=`sala_blanca_${k}_${Date.now()}.png`;a.href=cv.toDataURL();a.click();}
+</script>
+</body>
+</html>
